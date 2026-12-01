@@ -1,1 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <title>Correlation and Regression | Statistics 2026-27</title>
+
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="hw-header">
+    <a href="../" class="back-link">← Statistics 2026-27</a>
+    <span class="hw-label">Homework 09</span>
+  </header>
+
+  <main class="hw-container">
+
+    <!-- HERO -->
+
+    <section class="hw-hero">
+      <div class="eyebrow">STATISTICS · HOMEWORK 09</div>
+
+      <h1>Correlation and Regression</h1>
+
+      <p class="hero-description">
+        Correlation measures the strength and direction of a linear
+        relationship, while regression finds the line that best describes
+        how one variable changes with another.
+      </p>
+
+      <div class="hero-tags">
+        <span>Correlation</span>
+        <span>Least Squares</span>
+        <span>Regression Lines</span>
+        <span>Independence</span>
+      </div>
+    </section>
+
+    <!-- OVERVIEW -->
+
+    <section class="overview-grid">
+
+      <div class="overview-card">
+        <div class="overview-number">01</div>
+        <h3>Correlation</h3>
+        <p>
+          Measure the direction and strength of a linear relationship
+          between two variables.
+        </p>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-number">02</div>
+        <h3>Least Squares</h3>
+        <p>
+          Find the coefficients of the line that minimizes the sum
+          of squared residuals.
+        </p>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-number">03</div>
+        <h3>Two Regressions</h3>
+        <p>
+          Calculate both regression lines and verify their relationship
+          with the correlation coefficient.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- SECTION 1 -->
+
+    <section class="hw-section" id="correlation">
+
+      <div class="section-heading">
+        <span class="section-index">01</span>
+        <div>
+          <h2>Correlation</h2>
+          <p>Measuring linear association</p>
+        </div>
+      </div>
+
+      <div class="concept-panel">
+
+        <p>
+          Correlation describes how two variables move together.
+          When both variables tend to increase together, the correlation
+          is positive. When one increases while the other decreases,
+          the correlation is negative.
+        </p>
+
+        <p>
+          The Pearson correlation coefficient is a normalized measure
+          of covariance. It removes the units of measurement and
+          ranges between −1 and 1.
+        </p>
+
+        <div class="equation">
+          \[
+          r=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}
+          \]
+        </div>
+
+        <div class="formula-definitions">
+          <div>
+            <strong>Cross-product sum</strong>
+            <span>
+              \(S_{xy}=\sum(x_i-\bar{x})(y_i-\bar{y})\)
+            </span>
+          </div>
+
+          <div>
+            <strong>Sum of squares of X</strong>
+            <span>
+              \(S_{xx}=\sum(x_i-\bar{x})^2\)
+            </span>
+          </div>
+
+          <div>
+            <strong>Sum of squares of Y</strong>
+            <span>
+              \(S_{yy}=\sum(y_i-\bar{y})^2\)
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="property-grid">
+
+        <div class="property-card">
+          <h3>Positive correlation</h3>
+          <p>
+            The variables tend to increase together.
+          </p>
+          <div class="property-value positive">r &gt; 0</div>
+        </div>
+
+        <div class="property-card">
+          <h3>Negative correlation</h3>
+          <p>
+            An increase in one variable tends to correspond to a decrease
+            in the other.
+          </p>
+          <div class="property-value negative">r &lt; 0</div>
+        </div>
+
+        <div class="property-card">
+          <h3>No linear correlation</h3>
+          <p>
+            There is no linear association, although a nonlinear
+            relationship may still exist.
+          </p>
+          <div class="property-value neutral">r ≈ 0</div>
+        </div>
+
+      </div>
+
+      <div class="theory-panel">
+
+        <h3>Why is correlation bounded?</h3>
+
+        <p>
+          By the Cauchy–Schwarz inequality, the absolute value of the
+          correlation coefficient cannot exceed 1.
+        </p>
+
+        <div class="equation">
+          \[
+          -1\leq r\leq 1
+          \]
+        </div>
+
+        <p>
+          If \(r=1\) or \(r=-1\), all observations lie exactly on a
+          straight line. The relationship is perfectly linear.
+        </p>
+
+      </div>
+
+      <!-- INTERACTIVE CORRELATION -->
+
+      <div class="interactive-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Explore correlation</h3>
+            <p>
+              Change the dataset to see how the correlation coefficient
+              and the scatter plot respond.
+            </p>
+          </div>
+        </div>
+
+        <div class="preset-controls">
+          <button class="preset-button active" data-preset="linear">
+            Linear
+          </button>
+
+          <button class="preset-button" data-preset="parabola">
+            Parabola
+          </button>
+
+          <button class="preset-button" data-preset="ring">
+            Nonlinear
+          </button>
+
+          <button class="preset-button" data-preset="outlier">
+            Outlier
+          </button>
+        </div>
+
+        <div class="plot-container">
+          <canvas id="correlationCanvas"></canvas>
+        </div>
+
+        <div class="correlation-stats">
+
+          <div class="stat-card">
+            <span class="stat-label">Correlation r</span>
+            <strong id="correlationValue">—</strong>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Covariance</span>
+            <strong id="covarianceValue">—</strong>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Observations</span>
+            <strong id="correlationN">—</strong>
+          </div>
+
+        </div>
+
+        <div class="correlation-meter">
+          <div class="meter-track">
+            <div class="meter-center"></div>
+            <div class="meter-marker" id="correlationMarker"></div>
+          </div>
+
+          <div class="meter-labels">
+            <span>−1</span>
+            <span>0</span>
+            <span>+1</span>
+          </div>
+        </div>
+
+        <p class="plot-note" id="correlationInterpretation">
+          Select a dataset to explore.
+        </p>
+
+      </div>
+
+      <div class="final-note">
+        <strong>Important:</strong>
+        Correlation measures linear association only. A strong nonlinear
+        relationship may produce a correlation coefficient close to zero.
+        Always examine the scatter plot together with the value of \(r\).
+      </div>
+
+    </section>
+
+    <!-- SECTION 2 -->
+
+    <section class="hw-section" id="least-squares">
+
+      <div class="section-heading">
+        <span class="section-index">02</span>
+        <div>
+          <h2>Least Squares Regression</h2>
+          <p>Finding the best-fitting line</p>
+        </div>
+      </div>
+
+      <div class="concept-panel">
+
+        <p>
+          Suppose we want to predict \(Y\) from \(X\) using a straight line:
+        </p>
+
+        <div class="equation">
+          \[
+          \hat{y}=a+bx
+          \]
+        </div>
+
+        <p>
+          The intercept \(a\) and slope \(b\) are chosen to minimize
+          the sum of squared residuals. Each residual is the difference
+          between the observed value and the predicted value.
+        </p>
+
+        <div class="equation">
+          \[
+          e_i=y_i-\hat{y}_i=y_i-a-bx_i
+          \]
+        </div>
+
+        <div class="equation">
+          \[
+          SSE(a,b)=\sum_{i=1}^{n}(y_i-a-bx_i)^2
+          \]
+        </div>
+
+      </div>
+
+      <div class="theory-panel">
+
+        <h3>Deriving the coefficients</h3>
+
+        <p>
+          To minimize the squared error, we set both partial derivatives
+          equal to zero.
+        </p>
+
+        <div class="derivation-step">
+
+          <span class="step-label">1 · Derivative with respect to a</span>
+
+          <div class="equation">
+            \[
+            \frac{\partial SSE}{\partial a}
+            =-2\sum(y_i-a-bx_i)=0
+            \]
+          </div>
+
+          <p>Rearranging gives:</p>
+
+          <div class="equation">
+            \[
+            \boxed{a=\bar{y}-b\bar{x}}
+            \]
+          </div>
+
+        </div>
+
+        <div class="derivation-step">
+
+          <span class="step-label">2 · Derivative with respect to b</span>
+
+          <div class="equation">
+            \[
+            \frac{\partial SSE}{\partial b}
+            =-2\sum x_i(y_i-a-bx_i)=0
+            \]
+          </div>
+
+          <p>
+            Substituting \(a=\bar{y}-b\bar{x}\) and simplifying:
+          </p>
+
+          <div class="equation">
+            \[
+            S_{xy}-bS_{xx}=0
+            \]
+          </div>
+
+          <div class="equation">
+            \[
+            \boxed{b=\frac{S_{xy}}{S_{xx}}}
+            \]
+          </div>
+
+        </div>
+
+        <div class="result-panel">
+
+          <span class="result-label">Least-squares solution</span>
+
+          <div class="equation">
+            \[
+            \boxed{b=\frac{S_{xy}}{S_{xx}}}
+            \]
+          </div>
+
+          <div class="equation">
+            \[
+            \boxed{a=\bar{y}-b\bar{x}}
+            \]
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="theory-panel">
+
+        <h3>What does the solution guarantee?</h3>
+
+        <p>
+          The fitted regression line always passes through the point
+          of means \((\bar{x},\bar{y})\).
+        </p>
+
+        <div class="equation">
+          \[
+          \hat{y}(\bar{x})=\bar{y}
+          \]
+        </div>
+
+        <p>
+          Moreover, the residuals sum to zero, meaning that the model
+          does not systematically overestimate or underestimate the
+          observed values.
+        </p>
+
+        <div class="equation">
+          \[
+          \sum e_i=0
+          \]
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- SECTION 3 -->
+
+    <section class="hw-section" id="regression-lines">
+
+      <div class="section-heading">
+        <span class="section-index">03</span>
+        <div>
+          <h2>Two Regression Lines</h2>
+          <p>Predicting Y from X and X from Y</p>
+        </div>
+      </div>
+
+      <div class="concept-panel">
+
+        <p>
+          Regression is directional. Predicting \(Y\) from \(X\)
+          minimizes vertical errors, while predicting \(X\) from \(Y\)
+          minimizes horizontal errors.
+        </p>
+
+        <div class="regression-formulas">
+
+          <div class="regression-formula-card">
+            <h3>Regression of Y on X</h3>
+
+            <div class="equation">
+              \[
+              \hat{y}-\bar{y}
+              =b_{Y|X}(x-\bar{x})
+              \]
+            </div>
+
+            <div class="equation">
+              \[
+              b_{Y|X}=\frac{S_{xy}}{S_{xx}}
+              \]
+            </div>
+
+          </div>
+
+          <div class="regression-formula-card">
+            <h3>Regression of X on Y</h3>
+
+            <div class="equation">
+              \[
+              \hat{x}-\bar{x}
+              =b_{X|Y}(y-\bar{y})
+              \]
+            </div>
+
+            <div class="equation">
+              \[
+              b_{X|Y}=\frac{S_{xy}}{S_{yy}}
+              \]
+            </div>
+
+          </div>
+
+        </div>
+
+        <p>
+          Both regression lines pass through \((\bar{x},\bar{y})\).
+          However, they are generally different because they minimize
+          errors in different directions.
+        </p>
+
+      </div>
+
+      <div class="interactive-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Regression calculator</h3>
+            <p>
+              Enter a dataset to calculate both regression lines,
+              the correlation coefficient and their relationship.
+            </p>
+          </div>
+        </div>
+
+        <div class="dataset-controls">
+
+          <div class="control-group">
+            <label for="datasetPreset">Example dataset</label>
+
+            <select id="datasetPreset">
+              <option value="study">Study hours and exam scores</option>
+              <option value="price">Price and demand</option>
+              <option value="random">Random dataset</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="datasetInput">
+              Data pairs (one pair per line: x, y)
+            </label>
+
+            <textarea
+              id="datasetInput"
+              spellcheck="false"
+              rows="8"
+            ></textarea>
+          </div>
+
+          <div class="control-actions">
+            <button id="calculateButton" class="primary-button">
+              Calculate
+            </button>
+
+            <button id="resetDatasetButton" class="secondary-button">
+              Reset dataset
+            </button>
+          </div>
+
+          <p class="input-note">
+            Use commas, spaces or semicolons to separate values.
+            At least three valid pairs are recommended.
+          </p>
+
+          <p class="input-error" id="inputError"></p>
+
+        </div>
+
+        <div class="plot-container regression-plot-container">
+          <canvas id="regressionCanvas"></canvas>
+        </div>
+
+        <div class="regression-results-grid">
+
+          <div class="stat-card">
+            <span class="stat-label">Correlation r</span>
+            <strong id="regressionR">—</strong>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Slope Y on X</span>
+            <strong id="slopeYX">—</strong>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Slope X on Y</span>
+            <strong id="slopeXY">—</strong>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">SSE minimum</span>
+            <strong id="sseValue">—</strong>
+          </div>
+
+        </div>
+
+        <div class="regression-equations">
+
+          <div class="equation-card">
+            <span>Regression of Y on X</span>
+            <strong id="equationYX">—</strong>
+          </div>
+
+          <div class="equation-card">
+            <span>Regression of X on Y</span>
+            <strong id="equationXY">—</strong>
+          </div>
+
+        </div>
+
+        <div class="verification-panel">
+
+          <h3>Verification</h3>
+
+          <div class="verification-row">
+            <span>Product of slopes</span>
+            <strong id="slopeProduct">—</strong>
+          </div>
+
+          <div class="verification-row">
+            <span>Signed geometric mean</span>
+            <strong id="geometricMean">—</strong>
+          </div>
+
+          <div class="verification-row">
+            <span>Difference from r</span>
+            <strong id="verificationDifference">—</strong>
+          </div>
+
+          <div class="verification-status" id="verificationStatus">
+            Enter a dataset to verify the identity.
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="theory-panel">
+
+        <h3>Why is the geometric mean equal to r?</h3>
+
+        <p>
+          Multiplying the two regression coefficients:
+        </p>
+
+        <div class="equation">
+          \[
+          b_{Y|X}b_{X|Y}
+          =
+          \frac{S_{xy}}{S_{xx}}
+          \frac{S_{xy}}{S_{yy}}
+          \]
+        </div>
+
+        <div class="equation">
+          \[
+          =
+          \frac{S_{xy}^{\,2}}{S_{xx}S_{yy}}
+          =r^2
+          \]
+        </div>
+
+        <p>
+          Therefore, taking the square root gives the absolute
+          correlation. Since both slopes have the same sign as
+          \(S_{xy}\), the sign must also be included.
+        </p>
+
+        <div class="equation">
+          \[
+          \boxed{
+          r=\operatorname{sign}(S_{xy})
+          \sqrt{b_{Y|X}b_{X|Y}}
+          }
+          \]
+        </div>
+
+        <p>
+          This identity holds for every dataset for which both
+          variances are nonzero.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- SECTION 4 -->
+
+    <section class="hw-section" id="independence">
+
+      <div class="section-heading">
+        <span class="section-index">04</span>
+        <div>
+          <h2>Independence and Uncorrelation</h2>
+          <p>Why independence implies zero correlation</p>
+        </div>
+      </div>
+
+      <div class="concept-panel">
+
+        <p>
+          Two random variables are independent if knowing the value
+          of one does not change the probability distribution of
+          the other.
+        </p>
+
+        <p>
+          Two variables are uncorrelated when their covariance is zero.
+          Assuming finite variances, independence implies that
+          covariance is zero.
+        </p>
+
+        <div class="equation">
+          \[
+          \operatorname{Cov}(X,Y)
+          =
+          E[XY]-E[X]E[Y]
+          \]
+        </div>
+
+      </div>
+
+      <div class="theory-panel">
+
+        <h3>Proof</h3>
+
+        <p>
+          If \(X\) and \(Y\) are independent, the expectation of
+          their product equals the product of their expectations:
+        </p>
+
+        <div class="equation">
+          \[
+          E[XY]=E[X]E[Y]
+          \]
+        </div>
+
+        <p>
+          Substituting this into the covariance formula:
+        </p>
+
+        <div class="equation">
+          \[
+          \begin{aligned}
+          \operatorname{Cov}(X,Y)
+          &=E[XY]-E[X]E[Y]\\
+          &=E[X]E[Y]-E[X]E[Y]\\
+          &=0
+          \end{aligned}
+          \]
+        </div>
+
+        <p>
+          Consequently, when the variances are finite and nonzero,
+          the correlation coefficient is also zero.
+        </p>
+
+        <div class="equation">
+          \[
+          \boxed{
+          X\perp Y
+          \implies
+          \operatorname{Cov}(X,Y)=0
+          \implies
+          \rho=0
+          }
+          \]
+        </div>
+
+      </div>
+
+      <div class="theory-panel">
+
+        <h3>The converse is not true</h3>
+
+        <p>
+          Zero correlation does not necessarily mean independence.
+          Consider the following example:
+        </p>
+
+        <div class="example-panel">
+
+          <div class="equation">
+            \[
+            X\in\{-1,0,1\}
+            \]
+          </div>
+
+          <p>
+            Each value has probability \(1/3\), and define:
+          </p>
+
+          <div class="equation">
+            \[
+            Y=X^2
+            \]
+          </div>
+
+          <p>
+            Since \(Y\) is completely determined by \(X\),
+            the variables are dependent.
+          </p>
+
+          <p>
+            Nevertheless, symmetry gives \(E[X]=0\) and
+            \(E[XY]=E[X^3]=0\), so:
+          </p>
+
+          <div class="equation">
+            \[
+            \operatorname{Cov}(X,Y)=0
+            \]
+          </div>
+
+          <p>
+            The variables are dependent but uncorrelated.
+            This shows that correlation detects linear relationships,
+            not every possible form of dependence.
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="final-note">
+        <strong>Conclusion:</strong>
+        Independence is a stronger condition than uncorrelation.
+        Independent variables are uncorrelated when their variances
+        are finite, but uncorrelated variables may still be dependent.
+      </div>
+
+    </section>
+
+    <!-- SUMMARY -->
+
+    <section class="hw-section" id="summary">
+
+      <div class="section-heading">
+        <span class="section-index">05</span>
+        <div>
+          <h2>Key Results</h2>
+          <p>Summary of the main formulas</p>
+        </div>
+      </div>
+
+      <div class="summary-table-wrapper">
+
+        <table class="summary-table">
+
+          <thead>
+            <tr>
+              <th>Concept</th>
+              <th>Formula</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr>
+              <td>Correlation</td>
+              <td>
+                \(r=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}\)
+              </td>
+              <td>
+                Linear association between −1 and 1.
+              </td>
+            </tr>
+
+            <tr>
+              <td>Regression slope</td>
+              <td>
+                \(b=\frac{S_{xy}}{S_{xx}}\)
+              </td>
+              <td>
+                Change in predicted Y for one unit of X.
+              </td>
+            </tr>
+
+            <tr>
+              <td>Intercept</td>
+              <td>
+                \(a=\bar{y}-b\bar{x}\)
+              </td>
+              <td>
+                The regression line passes through the means.
+              </td>
+            </tr>
+
+            <tr>
+              <td>Regression X on Y</td>
+              <td>
+                \(b_{X|Y}=\frac{S_{xy}}{S_{yy}}\)
+              </td>
+              <td>
+                Predict X using Y.
+              </td>
+            </tr>
+
+            <tr>
+              <td>Geometric mean</td>
+              <td>
+                \(r=\operatorname{sign}(S_{xy})\sqrt{b_{Y|X}b_{X|Y}}\)
+              </td>
+              <td>
+                Relationship between the two slopes and r.
+              </td>
+            </tr>
+
+            <tr>
+              <td>Independence</td>
+              <td>
+                \(E[XY]=E[X]E[Y]\)
+              </td>
+              <td>
+                Independence implies zero covariance.
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="closing-panel">
+        <h3>Final takeaway</h3>
+
+        <p>
+          Correlation summarizes the strength and direction of a linear
+          relationship. Regression provides a mathematical model for
+          prediction. Although the two concepts are closely related,
+          correlation is symmetric while regression depends on which
+          variable is being predicted.
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="hw-footer">
+    <a href="../">← Back to Statistics 2026-27</a>
+    <span>Homework 09 · Correlation and Regression</span>
+  </footer>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
