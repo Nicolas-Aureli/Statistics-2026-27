@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Homework 10: Poisson processes and quadratic regression.">
+  <title>Homework 10 | Poisson Process and Quadratic Regression</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      options: { skipHtmlTags: ['script', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="hw10-page">
+    <header class="page-hero hw10-hero">
+      <div class="eyebrow">STATISTICS FOR CYBERSECURITY · HOMEWORK 10</div>
+      <h1>Poisson Processes &amp; Quadratic Regression</h1>
+      <p class="hero-intro">Explore random arrival processes and extend least-squares regression from a straight line to a parabola.</p>
+      <div class="hero-tags">
+        <span>Stochastic processes</span><span>Probability distributions</span><span>Least squares</span><span>Model fit</span>
+      </div>
+    </header>
+
+    <section class="hw10-overview">
+      <article class="overview-card">
+        <span class="overview-index">01</span>
+        <div><h2>Poisson Process</h2><p>Simulate event arrivals and compare empirical distributions with exponential and gamma models.</p></div>
+      </article>
+      <article class="overview-card">
+        <span class="overview-index">02</span>
+        <div><h2>Quadratic Regression</h2><p>Fit a parabola, evaluate its goodness of fit, and compare \(R^2\) with Pearson's \(r^2\).</p></div>
+      </article>
+    </section>
+
+    <section class="hw-section" id="poisson">
+      <div class="section-heading">
+        <div><span class="section-kicker">EXERCISE 1</span><h2>The Poisson Process</h2></div>
+        <span class="section-number">01 / 02</span>
+      </div>
+      <p class="section-lead">A Poisson process models events that occur independently and at a constant average rate over time. Examples include incoming network requests, security alerts, or service failures under stable conditions.</p>
+
+      <div class="theory-grid">
+        <article class="concept-panel">
+          <h3>Counting events</h3>
+          <p>Let \(N(t)\) be the number of arrivals observed during an interval of length \(t\). For a Poisson process with rate \(\lambda\),</p>
+          <div class="equation">\[P(N(t)=k)=\frac{(\lambda t)^k e^{-\lambda t}}{k!}\]</div>
+          <p>The expected number of arrivals is \(E[N(t)]=\lambda t\), and its variance is also \(\lambda t\).</p>
+        </article>
+        <article class="concept-panel">
+          <h3>Interarrival times</h3>
+          <p>The waiting times \(X_1,X_2,\ldots\) between consecutive arrivals are independent and exponentially distributed:</p>
+          <div class="equation">\[f_X(x)=\lambda e^{-\lambda x},\quad x\geq 0\]</div>
+          <p>Therefore \(E[X]=1/\lambda\) and \(\operatorname{Var}(X)=1/\lambda^2\).</p>
+        </article>
+      </div>
+
+      <article class="proof-panel">
+        <h3>Why are interarrival times exponential?</h3>
+        <p>The event \(X>t\) means that no arrival has occurred during the first \(t\) time units. Thus,</p>
+        <div class="equation">\[P(X>t)=P(N(t)=0)=e^{-\lambda t}\]</div>
+        <p>Taking the complement gives the cumulative distribution function:</p>
+        <div class="equation">\[F_X(t)=P(X\leq t)=1-e^{-\lambda t},\quad t\geq 0\]</div>
+        <p>Differentiating the CDF gives \(f_X(t)=\lambda e^{-\lambda t}\), which is the exponential density.</p>
+      </article>
+
+      <article class="proof-panel">
+        <h3>Distribution of the arrival times</h3>
+        <p>The time of the \(n\)-th arrival is the sum of the first \(n\) interarrival times: \(T_n=X_1+\cdots+X_n\). Since the interarrival times are independent exponentials with the same rate, \(T_n\) follows an Erlang (gamma) distribution:</p>
+        <div class="equation">\[f_{T_n}(t)=\frac{\lambda^n t^{n-1}e^{-\lambda t}}{(n-1)!},\quad t\geq 0\]</div>
+        <p>Its mean and variance are \(E[T_n]=n/\lambda\) and \(\operatorname{Var}(T_n)=n/\lambda^2\). This explains why later arrival times are typically larger and more spread out.</p>
+      </article>
+
+      <div class="lab-panel">
+        <div class="lab-heading">
+          <div><span class="lab-label">INTERACTIVE SIMULATION</span><h3>Generate a Poisson process</h3></div>
+          <span class="live-indicator"><i></i> Browser simulation</span>
+        </div>
+        <div class="control-grid">
+          <label>Rate \(\lambda\) <input id="lambdaInput" type="number" min="0.1" max="20" step="0.1" value="2"></label>
+          <label>Observation horizon <input id="horizonInput" type="number" min="5" max="200" step="5" value="50"></label>
+          <label>Number of simulations <input id="runsInput" type="number" min="100" max="10000" step="100" value="1500"></label>
+          <button class="primary-btn" id="simulatePoisson">Run simulation <span>↗</span></button>
+        </div>
+        <div class="metric-grid" id="poissonMetrics">
+          <div class="metric-card"><span>Generated arrivals</span><strong id="arrivalCount">—</strong><small>Across all runs</small></div>
+          <div class="metric-card"><span>Mean interarrival</span><strong id="empInterMean">—</strong><small>Theoretical: \(1/\lambda\)</small></div>
+          <div class="metric-card"><span>Mean \(T_1\)</span><strong id="empT1Mean">—</strong><small>Theoretical: \(1/\lambda\)</small></div>
+          <div class="metric-card"><span>Mean \(T_3\)</span><strong id="empT3Mean">—</strong><small>Theoretical: \(3/\lambda\)</small></div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-title"><div><h4>Interarrival times</h4><p>Empirical histogram and exponential density</p></div><span class="chart-unit">X</span></div>
+            <canvas id="interChart" height="250" aria-label="Interarrival time distribution chart"></canvas>
+            <div class="chart-legend"><span><i class="legend-bar"></i> Empirical</span><span><i class="legend-line"></i> Theoretical exponential</span></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><div><h4>Third arrival time \(T_3\)</h4><p>Empirical histogram and Erlang density</p></div><span class="chart-unit">T₃</span></div>
+            <canvas id="arrivalChart" height="250" aria-label="Third arrival time distribution chart"></canvas>
+            <div class="chart-legend"><span><i class="legend-bar"></i> Empirical</span><span><i class="legend-line"></i> Theoretical Erlang</span></div>
+          </div>
+        </div>
+        <p class="chart-note">The histograms are normalized as probability densities. The smooth curves show the corresponding theoretical probability density functions. Small differences are expected because the simulation uses a finite number of runs.</p>
+      </div>
+
+      <div class="discussion-panel">
+        <h3>Interpreting the simulation</h3>
+        <ul>
+          <li>The empirical interarrival-time histogram should approach the exponential density as the number of simulations increases.</li>
+          <li>The third arrival time is the sum of three independent exponential waiting times, so its theoretical distribution is Erlang with shape \(3\) and rate \(\lambda\).</li>
+          <li>Increasing \(\lambda\) makes arrivals more frequent and reduces the average waiting time.</li>
+          <li>Increasing the number of simulations generally reduces random fluctuations in the empirical distributions.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="hw-section" id="quadratic">
+      <div class="section-heading">
+        <div><span class="section-kicker">EXERCISE 2</span><h2>Quadratic Regression</h2></div>
+        <span class="section-number">02 / 02</span>
+      </div>
+      <p class="section-lead">Linear regression describes a straight-line relationship. When the data show curvature, a quadratic model may provide a better description.</p>
+
+      <article class="concept-panel">
+        <h3>From a line to a parabola</h3>
+        <p>The linear model is \(\hat y=a+bx\). The quadratic model adds a squared term:</p>
+        <div class="equation">\[\hat y=a+bx+cx^2\]</div>
+        <p>The coefficients are chosen by minimizing the sum of squared residuals:</p>
+        <div class="equation">\[SSE=\sum_{i=1}^{n}(y_i-a-bx_i-cx_i^2)^2\]</div>
+        <p>Setting the three partial derivatives equal to zero produces a system of three normal equations. Solving this system gives the least-squares coefficients \(a\), \(b\), and \(c\).</p>
+      </article>
+
+      <div class="equation-panel compact-equation">
+        \[
+        \begin{aligned}
+        \sum y_i &= na+b\sum x_i+c\sum x_i^2\\
+        \sum x_i y_i &= a\sum x_i+b\sum x_i^2+c\sum x_i^3\\
+        \sum x_i^2 y_i &= a\sum x_i^2+b\sum x_i^3+c\sum x_i^4
+        \end{aligned}
+        \]
+        <p class="equation-caption">Normal equations for quadratic least-squares regression.</p>
+      </div>
+
+      <div class="theory-grid">
+        <article class="concept-panel">
+          <h3>Coefficient of determination</h3>
+          <p>The coefficient of determination measures the proportion of the total variation in \(y\) explained by the fitted model:</p>
+          <div class="equation">\[R^2=1-\frac{SSE}{SST}\]</div>
+          <p>Here \(SST=\sum(y_i-\bar y)^2\). With an intercept, a value closer to 1 indicates that the model explains a larger proportion of the observed variation.</p>
+        </article>
+        <article class="concept-panel">
+          <h3>Relationship with Pearson's correlation</h3>
+          <p>For ordinary simple linear regression with an intercept, \(R^2=r_{xy}^2\). This identity does not generally hold when the predictor is quadratic, because the model uses both \(x\) and \(x^2\).</p>
+          <div class="equation">\[R^2_{\text{quadratic}}\neq r_{xy}^2\quad\text{in general}\]</div>
+        </article>
+      </div>
+
+      <article class="proof-panel">
+        <h3>When can the two values coincide?</h3>
+        <p>In a quadratic model, \(R^2\) measures the explained variation from the combined predictors \(x\) and \(x^2\). Pearson's \(r_{xy}\), instead, measures only the strength of the linear association between \(x\) and \(y\).</p>
+        <p>They coincide when adding the quadratic term does not increase the explained variation beyond the linear model. This happens, in particular, when the fitted quadratic coefficient is zero (so the quadratic model reduces to a straight line). More generally, the additional \(x^2\) component must contribute no additional explanatory power after accounting for the intercept and \(x\).</p>
+        <p>A useful identity still holds for least-squares regression with an intercept: \(R^2=\operatorname{Corr}(y,\hat y)^2\), where \(\hat y\) denotes the fitted values. The correlation here is between the observed values and the model's predictions, not necessarily between \(x\) and \(y\).</p>
+      </article>
+
+      <div class="lab-panel">
+        <div class="lab-heading">
+          <div><span class="lab-label">INTERACTIVE REGRESSION LAB</span><h3>Fit and compare two models</h3></div>
+          <span class="live-indicator"><i></i> Editable dataset</span>
+        </div>
+        <div class="dataset-toolbar">
+          <label class="dataset-label" for="datasetPreset">Example dataset</label>
+          <select id="datasetPreset">
+            <option value="parabola">Parabolic pattern</option>
+            <option value="linear">Approximately linear pattern</option>
+            <option value="custom">Custom dataset</option>
+          </select>
+          <button class="secondary-btn" id="fitModels">Calculate models</button>
+        </div>
+        <label class="data-entry-label" for="datasetInput">Enter one x,y pair per line (comma-separated)</label>
+        <textarea id="datasetInput" rows="7" spellcheck="false">-4, 17
+-3, 10
+-2, 5
+-1, 2
+0, 1
+1, 2
+2, 5
+3, 10
+4, 17</textarea>
+        <p class="input-hint">Use at least three distinct x-values. Decimal values are accepted. The example contains a curved pattern with small deviations.</p>
+        <div class="regression-results">
+          <div class="chart-card regression-chart-card">
+            <div class="chart-title"><div><h4>Data and fitted models</h4><p>Observed points, linear fit and quadratic fit</p></div></div>
+            <canvas id="regressionChart" height="310" aria-label="Linear and quadratic regression chart"></canvas>
+            <div class="chart-legend"><span><i class="legend-dot"></i> Data</span><span><i class="legend-line"></i> Linear</span><span><i class="legend-curve"></i> Quadratic</span></div>
+          </div>
+          <div class="results-column">
+            <div class="result-card">
+              <span class="result-label">Linear regression</span>
+              <strong id="linearEquation">—</strong>
+              <div class="result-row"><span>\(R^2\)</span><b id="linearR2">—</b></div>
+              <div class="result-row"><span>Pearson \(r^2\)</span><b id="pearsonR2">—</b></div>
+              <div class="result-row"><span>SSE</span><b id="linearSSE">—</b></div>
+            </div>
+            <div class="result-card accent-result">
+              <span class="result-label">Quadratic regression</span>
+              <strong id="quadraticEquation">—</strong>
+              <div class="result-row"><span>\(R^2\)</span><b id="quadraticR2">—</b></div>
+              <div class="result-row"><span>SSE</span><b id="quadraticSSE">—</b></div>
+              <div class="result-row"><span>Improvement in \(R^2\)</span><b id="r2Improvement">—</b></div>
+            </div>
+            <div class="result-card">
+              <span class="result-label">Pearson correlation</span>
+              <strong id="pearsonR">—</strong>
+              <p id="correlationComment" class="result-comment">—</p>
+            </div>
+          </div>
+        </div>
+        <div class="notice-panel" id="regressionMessage" role="status">Select a dataset and calculate the models.</div>
+      </div>
+
+      <div class="discussion-panel">
+        <h3>Linear versus quadratic regression</h3>
+        <div class="comparison-table-wrap">
+          <table class="comparison-table">
+            <thead><tr><th>Feature</th><th>Linear model</th><th>Quadratic model</th></tr></thead>
+            <tbody>
+              <tr><td>Model form</td><td>\(a+bx\)</td><td>\(a+bx+cx^2\)</td></tr>
+              <tr><td>Shape</td><td>Straight line</td><td>Parabola</td></tr>
+              <tr><td>Flexibility</td><td>Captures linear trends</td><td>Can capture one simple curvature</td></tr>
+              <tr><td>Goodness of fit</td><td>\(R^2=r_{xy}^2\)</td><td>Not generally equal to \(r_{xy}^2\)</td></tr>
+              <tr><td>Risk</td><td>May miss curvature</td><td>May overfit small datasets</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="hw-section final-section">
+      <div class="section-heading"><div><span class="section-kicker">SUMMARY</span><h2>Key Takeaways</h2></div></div>
+      <div class="takeaway-grid">
+        <div><span>01</span><p>In a Poisson process, interarrival times are independent exponential random variables.</p></div>
+        <div><span>02</span><p>The \(n\)-th arrival time follows an Erlang distribution with shape \(n\) and rate \(\lambda\).</p></div>
+        <div><span>03</span><p>Quadratic regression can describe curved patterns that a straight line cannot capture.</p></div>
+        <div><span>04</span><p>For quadratic regression, \(R^2\) is generally different from the squared Pearson correlation between \(x\) and \(y\).</p></div>
+      </div>
+    </section>
+
+    <footer class="hw10-footer">
+      <a href="../index.html">← Back to Statistics for Cybersecurity</a>
+      <span>Homework 10 · Statistics 2026–27</span>
+    </footer>
+  </main>
+</body>
+</html>
