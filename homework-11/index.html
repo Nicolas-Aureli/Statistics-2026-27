@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Homework 11 | Statistics 2026-27</title>
+
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+</head>
+
+<body>
+    <main class="page-container">
+
+        <header class="page-header">
+            <a class="back-link" href="../index.html">← Back to course</a>
+
+            <p class="eyebrow">STATISTICS 2026–27 · HOMEWORK 11</p>
+
+            <h1>Stochastic Processes & Probability Inequalities</h1>
+
+            <p class="page-intro">
+                Explore stochastic process trajectories, the Poisson limit of
+                the Multinomial distribution, and two fundamental probability
+                inequalities.
+            </p>
+        </header>
+
+        <section class="exercise-card" id="exercise1">
+
+            <div class="exercise-heading">
+                <span class="exercise-number">01</span>
+
+                <div>
+                    <h2>Geometric Brownian Motion and Ornstein–Uhlenbeck Process</h2>
+                    <p class="exercise-subtitle">Simulate and compare sample paths</p>
+                </div>
+            </div>
+
+            <div class="theory-block">
+                <h3>Models</h3>
+
+                <p>
+                    <strong>Geometric Brownian Motion (GBM)</strong> models
+                    positive values with multiplicative random changes:
+                </p>
+
+                \[
+                    dS_t=\mu S_t\,dt+\sigma S_t\,dW_t,
+                    \quad
+                    S_t=S_0\exp\!\left[
+                    (\mu-\frac{\sigma^2}{2})t+\sigma W_t
+                    \right].
+                \]
+
+                <p>
+                    The <strong>Ornstein–Uhlenbeck (OU) process</strong> is
+                    mean-reverting, tending toward a long-run level
+                    \(\theta\):
+                </p>
+
+                \[
+                    dX_t=\kappa(\theta-X_t)\,dt+\sigma\,dW_t,
+                    \quad \kappa>0.
+                \]
+
+                <p>
+                    Its conditional mean is
+                    \(E[X_t\mid X_0]=\theta+(X_0-\theta)e^{-\kappa t}\).
+                    GBM evolves multiplicatively and is not mean-reverting;
+                    OU fluctuates around its equilibrium and may take
+                    positive or negative values.
+                </p>
+            </div>
+
+            <div class="controls-grid">
+                <label>
+                    Initial value
+                    <input id="initialValue" type="number" value="100">
+                </label>
+
+                <label>
+                    GBM drift μ
+                    <input id="gbmMu" type="number" value="0.08" step="0.01">
+                </label>
+
+                <label>
+                    OU long-run mean θ
+                    <input id="ouTheta" type="number" value="100">
+                </label>
+
+                <label>
+                    OU reversion speed κ
+                    <input id="ouKappa" type="number" value="1.2" step="0.1" min="0.01">
+                </label>
+
+                <label>
+                    Volatility σ
+                    <input id="volatility" type="number" value="0.25" step="0.01" min="0">
+                </label>
+
+                <label>
+                    Time horizon T
+                    <input id="horizon" type="number" value="5" min="0.1" step="0.5">
+                </label>
+
+                <label>
+                    Time steps
+                    <select id="steps">
+                        <option>100</option>
+                        <option selected>250</option>
+                        <option>500</option>
+                    </select>
+                </label>
+
+                <label>
+                    Sample paths
+                    <select id="paths">
+                        <option>1</option>
+                        <option selected>5</option>
+                        <option>10</option>
+                        <option>20</option>
+                    </select>
+                </label>
+            </div>
+
+            <button class="primary-button" id="simulateProcesses">
+                Generate trajectories
+            </button>
+
+            <div class="chart-grid">
+                <div class="chart-panel">
+                    <h3>Geometric Brownian Motion</h3>
+                    <canvas id="gbmCanvas" height="300"></canvas>
+                </div>
+
+                <div class="chart-panel">
+                    <h3>Ornstein–Uhlenbeck Process</h3>
+                    <canvas id="ouCanvas" height="300"></canvas>
+                </div>
+            </div>
+
+            <p class="observation" id="processSummary">
+                Generate paths to compare GBM and OU trajectories.
+            </p>
+
+            <div class="theory-block">
+                <h3>Numerical method</h3>
+
+                <p>
+                    OU uses Euler discretization
+                    \(X_{t+\Delta t}=X_t+\kappa(\theta-X_t)\Delta t+
+                    \sigma\sqrt{\Delta t}Z\), where \(Z\sim N(0,1)\).
+                    GBM uses its exact one-step lognormal update.
+                    Each path is one possible realization, not a forecast.
+                </p>
+            </div>
+
+        </section>
+
+        <section class="exercise-card" id="exercise2">
+
+            <div class="exercise-heading">
+                <span class="exercise-number">02</span>
+
+                <div>
+                    <h2>Poisson as a Limit of the Multinomial Distribution</h2>
+                    <p class="exercise-subtitle">Rare events with fixed expected count</p>
+                </div>
+            </div>
+
+            <div class="theory-block">
+                <p>
+                    Consider \(X_n\sim\operatorname{Binomial}(n,p_n)\),
+                    the marginal count in one category of a Multinomial
+                    experiment. Keep the expected count fixed at \(\lambda\)
+                    by setting \(p_n=\lambda/n\). For fixed \(k\geq0\):
+                </p>
+
+                \[
+                    P(X_n=k)=\binom nk(\lambda/n)^k(1-\lambda/n)^{n-k}.
+                \]
+
+                <p>
+                    Rewrite the expression as
+                </p>
+
+                \[
+                    \frac{\lambda^k}{k!}
+                    \frac{n(n-1)\cdots(n-k+1)}{n^k}
+                    (1-\lambda/n)^n
+                    (1-\lambda/n)^{-k}.
+                \]
+
+                <p>
+                    As \(n\to\infty\), the product ratio and the final factor
+                    tend to 1, while \((1-\lambda/n)^n\to e^{-\lambda}\).
+                    Thus
+                </p>
+
+                \[
+                    \boxed{
+                    \lim_{n\to\infty}P(X_n=k)
+                    =e^{-\lambda}\frac{\lambda^k}{k!}
+                    }
+                \]
+
+                <p>
+                    This is the probability mass function of
+                    \(\operatorname{Poisson}(\lambda)\). For multiple rare
+                    Multinomial categories with fixed expected counts,
+                    the counts converge jointly to independent Poisson
+                    variables.
+                </p>
+            </div>
+
+            <div class="controls-grid">
+                <label>
+                    Fixed λ
+                    <input id="limitLambda" type="number" value="4" min="0.1" max="30" step="0.5">
+                </label>
+
+                <label>
+                    Trials n
+                    <select id="limitN">
+                        <option>20</option>
+                        <option>50</option>
+                        <option selected>100</option>
+                        <option>500</option>
+                        <option>1000</option>
+                    </select>
+                </label>
+
+                <label>
+                    Simulation repetitions
+                    <select id="limitRuns">
+                        <option>2000</option>
+                        <option selected>5000</option>
+                        <option>10000</option>
+                    </select>
+                </label>
+            </div>
+
+            <button class="primary-button" id="simulateLimit">
+                Compare distributions
+            </button>
+
+            <div class="chart-panel">
+                <h3>Binomial count vs Poisson(λ)</h3>
+                <canvas id="limitCanvas" height="340"></canvas>
+            </div>
+
+            <p class="observation" id="limitSummary"></p>
+
+            <p class="small-note">
+                The plot compares exact Binomial and Poisson probabilities
+                with simulated frequencies. The Binomial variable represents
+                the count in one rare category of a Multinomial experiment.
+            </p>
+
+        </section>
+
+        <section class="exercise-card" id="exercise3">
+
+            <div class="exercise-heading">
+                <span class="exercise-number">03</span>
+
+                <div>
+                    <h2>Markov's and Chebyshev's Inequalities</h2>
+                    <p class="exercise-subtitle">Proofs and numerical illustration</p>
+                </div>
+            </div>
+
+            <div class="theory-block">
+                <h3>Markov's inequality</h3>
+
+                <p>
+                    If \(X\geq0\) and \(a>0\), then
+                    \(P(X\geq a)\leq E[X]/a\).
+                </p>
+
+                <p>
+                    <strong>Proof.</strong>
+                    Pointwise, \(X\geq a\mathbf{1}_{\{X\geq a\}}\).
+                    Taking expectations gives
+                </p>
+
+                \[
+                    E[X]\geq aE[\mathbf{1}_{\{X\geq a\}}]
+                    =aP(X\geq a).
+                \]
+
+                <p>
+                    Dividing by \(a\) proves Markov's inequality.
+                </p>
+            </div>
+
+            <div class="theory-block">
+                <h3>Chebyshev's inequality</h3>
+
+                <p>
+                    If \(X\) has mean \(\mu\) and finite variance
+                    \(\sigma^2\), then for every \(\varepsilon>0\):
+                </p>
+
+                \[
+                    P(|X-\mu|\geq\varepsilon)
+                    \leq\frac{\sigma^2}{\varepsilon^2}.
+                \]
+
+                <p>
+                    <strong>Proof.</strong>
+                    Apply Markov to the non-negative variable
+                    \(Y=(X-\mu)^2\) with threshold \(a=\varepsilon^2\):
+                </p>
+
+                \[
+                    P((X-\mu)^2\geq\varepsilon^2)
+                    \leq\frac{E[(X-\mu)^2]}{\varepsilon^2}
+                    =\frac{\sigma^2}{\varepsilon^2}.
+                \]
+
+                <p>
+                    Taking square roots in the event gives the result.
+                    It requires a finite second moment, not a normal
+                    distribution assumption.
+                </p>
+            </div>
+
+            <div class="controls-grid">
+                <label>
+                    Distribution
+                    <select id="ineqDistribution">
+                        <option value="normal">Normal(0, 1)</option>
+                        <option value="exponential">Exponential(mean = 1)</option>
+                        <option value="uniform">Uniform(−√3, √3)</option>
+                    </select>
+                </label>
+
+                <label>
+                    Deviation threshold ε
+                    <input id="ineqEpsilon" type="number" value="2" min="0.1" step="0.1">
+                </label>
+            </div>
+
+            <button class="primary-button" id="checkInequalities">
+                Calculate bounds
+            </button>
+
+            <div class="results-grid" id="inequalityResults">
+                <div class="result-card">
+                    <span>Markov bound</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="result-card">
+                    <span>Chebyshev bound</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="result-card">
+                    <span>Actual tail probability</span>
+                    <strong>—</strong>
+                </div>
+            </div>
+
+            <p class="small-note">
+                Bounds are capped at 1 for display. Markov is applied to a
+                non-negative variable; Chebyshev bounds deviation from
+                the mean using variance.
+            </p>
+
+        </section>
+
+        <footer class="page-footer">
+            <a href="../index.html">← Back to Statistics 2026–27</a>
+        </footer>
+
+    </main>
+</body>
+</html>
